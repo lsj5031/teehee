@@ -31,13 +31,14 @@ export function LevelMeter(props: {
     <View
       class={cx("flex-row items-end gap-0.5", props.class)}
       style={{ height }}
+      accessibilityLabel="Audio level"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(props.value * 100) }}
     >
       <Each of={heights()} key="index">
         {(bar) => (
           <View
             class={cx(
-              "flex-1 origin-bottom rounded-full transition-transform ease-ui duration-100",
+              "flex-1 origin-bottom rounded-full transition-transform ease-ui duration-100 motion-reduce:transition-none",
               props.tone === "live" ? "bg-live" : "bg-primary",
               `scale-y-[${Math.max(0.04, bar()).toFixed(2)}]`,
             )}

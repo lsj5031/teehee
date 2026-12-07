@@ -50,13 +50,7 @@ function App() {
           </If>
 
           <If
-            when={
-              role() === "send" &&
-              page() !== "stream" &&
-              (phase() === "live" ||
-                phase() === "paused" ||
-                phase() === "starting")
-            }
+            when={role() === "send" && page() !== "stream" && phase() !== "idle"}
           >
             <StreamBar />
           </If>

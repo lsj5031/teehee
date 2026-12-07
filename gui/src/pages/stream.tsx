@@ -12,6 +12,7 @@ import {
   fragmentations,
   history,
   issues,
+  mtu,
   packetBytes,
   packetsPerSec,
   packetsSent,
@@ -40,6 +41,7 @@ import {
   sendErrors,
   sendRate,
   senderDelayMs,
+  sessionLogPath,
   setPage,
   setPrebuffer,
   setPreset,
@@ -101,12 +103,6 @@ function sendLabel(): string {
   }
 }
 
-function sourceName(): string {
-  if (source() === "sine") return "440 Hz test tone";
-  if (source() === "microphone") return "Default microphone";
-  return "WASAPI loopback · default render endpoint";
-}
-
 function sourceSummary(): string {
   if (source() === "sine") return "440 Hz test tone";
   if (source() === "microphone") return "Microphone";
@@ -124,7 +120,7 @@ function MetaRow(props: { label: string; value: string; mono?: boolean }) {
     <View class="flex-row items-center justify-between gap-4 py-1.5">
       <Text class="text-[11px] text-muted-foreground">{props.label}</Text>
       <Text
-        class="text-[11px] text-foreground text-right"
+        class="flex-1 min-w-0 text-[11px] text-foreground text-right"
         classList={{ "font-mono": props.mono }}
       >
         {props.value}
@@ -135,7 +131,7 @@ function MetaRow(props: { label: string; value: string; mono?: boolean }) {
 
 function SendIdle() {
   return (
-    <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+    <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-8">
       <Card class="flex-col gap-3 p-4">
         <View class="flex-row items-center justify-between">
           <SectionLabel label="Source" />
@@ -189,7 +185,7 @@ function SendIdle() {
 
 function SendLive() {
   return (
-    <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+    <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-8">
       <Card class="flex-col gap-5 p-5">
         <View class="flex-row items-center justify-between">
           <SectionLabel label="Signal path" />
@@ -300,17 +296,13 @@ function SendLive() {
       <Card class="flex-col px-4 py-2">
         <SectionLabel label="Session" />
         <View class="mt-1">
-          <MetaRow label="Source" value={sourceName()} />
-          <MetaRow
-            label="Active receiver"
-            value={
-              activeReceiver()
-                ? `${activeReceiver()!.name} · ${activeReceiver()!.address}`
-                : "No active receiver"
-            }
-          />
+          <If when={activeReceiver()}>
+            <MetaRow label="Active receiver" value={`${activeReceiver()?.name} · ${activeReceiver()?.address}`} mono />
+          </If>
           <MetaRow label="Sender delay" value={`${senderDelayMs()} ms`} mono />
-          <MetaRow label="Packet" value={`${(packetBytes() / 1000).toFixed(1)} kB · ${fitsMtu() ? "fits" : "fragments"} 1500 MTU`} mono />
+          <MetaRow label="Packet" value={`${(packetBytes() / 1000).toFixed(1)} kB · ${fitsMtu() ? "fits" : "fragments"} ${mtu()} MTU`} mono />
+          <MetaRow label="Receiver prebuffer" value="Set on the receiver" />
+          <MetaRow label="Log" value={sessionLogPath() || "not writable"} mono />
         </View>
       </Card>
     </Scroll>
@@ -350,7 +342,7 @@ function BufferTank() {
 
 function RecvLive() {
   return (
-    <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+    <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-8">
       <Card class="flex-col gap-5 p-5">
         <View class="flex-row items-center justify-between">
           <SectionLabel label="Input" />
@@ -481,7 +473,7 @@ function RecvLive() {
 function SendPage() {
   const idle = () => phase() === "idle";
   return (
-    <View class="flex-1 flex-col">
+    <View class="w-full max-w-[780px] self-center flex-1 flex-col">
       <PageHeader
         title={
           idle()
@@ -499,38 +491,50 @@ function SendPage() {
         }
       >
         <View class="flex-row items-center gap-2">
-          <If when={!idle()}>
-            <If
-              when={phase() === "paused"}
-              else={
-                <Button onPress={toggleSendPause}>
-                  <Icon name="pause" size={14} />
-                  <Text>Pause</Text>
-                </Button>
-              }
-            >
-              <Button onPress={toggleSendPause}>
-                <Icon name="play" size={14} />
-                <Text>Resume</Text>
+          <If when={phase() === "error"}>
+            <View class="flex-row items-center gap-2">
+              <Button variant="primary" disabled={!selectedReceiver()} onPress={startSend}>
+                <Icon name="play" tone="primary-foreground" size={14} />
+                <Text>Try again</Text>
               </Button>
-            </If>
+              <Button variant="ghost" onPress={stopSend}>
+                <Text>Dismiss</Text>
+              </Button>
+            </View>
           </If>
-          <If
-            when={idle()}
-            else={
-              <Button variant="primary" onPress={stopSend}>
-                <Icon name="stop" tone="primary-foreground" size={14} />
-                <Text>Stop streaming</Text>
+          <If when={phase() === "paused"}>
+            <Button onPress={toggleSendPause}>
+              <Icon name="play" size={14} />
+              <Text>Resume</Text>
+            </Button>
+          </If>
+          <If when={phase() === "live" || phase() === "starting"}>
+            <Button onPress={toggleSendPause}>
+              <Icon name="pause" size={14} />
+              <Text>Pause</Text>
+            </Button>
+          </If>
+          <If when={idle()}>
+            <View class="flex-row items-center gap-2">
+              <If when={!selectedReceiver()}>
+                <Text class="text-[11px] text-muted-foreground">
+                  Choose a receiver
+                </Text>
+              </If>
+              <Button
+                variant="primary"
+                disabled={!selectedReceiver()}
+                onPress={startSend}
+              >
+                <Icon name="play" tone="primary-foreground" size={14} />
+                <Text>Start streaming</Text>
               </Button>
-            }
-          >
-            <Button
-              variant="primary"
-              disabled={!selectedReceiver()}
-              onPress={startSend}
-            >
-              <Icon name="play" tone="primary-foreground" size={14} />
-              <Text>Start streaming</Text>
+            </View>
+          </If>
+          <If when={!idle() && phase() !== "error"}>
+            <Button variant="primary" onPress={stopSend}>
+              <Icon name="stop" tone="primary-foreground" size={14} />
+              <Text>Stop streaming</Text>
             </Button>
           </If>
         </View>
@@ -545,7 +549,7 @@ function SendPage() {
 function RecvPage() {
   const idle = () => recvPhase() === "idle";
   return (
-    <View class="flex-1 flex-col">
+    <View class="w-full max-w-[780px] self-center flex-1 flex-col">
       <PageHeader
         title={
           idle()
@@ -565,40 +569,45 @@ function RecvPage() {
         }
       >
         <View class="flex-row items-center gap-2">
-          <If when={!idle()}>
-            <If
-              when={recvPhase() === "paused"}
-              else={
-                <Button onPress={toggleRecvPause}>
-                  <Icon name="pause" size={14} />
-                  <Text>Pause</Text>
-                </Button>
-              }
-            >
-              <Button onPress={toggleRecvPause}>
-                <Icon name="play" size={14} />
-                <Text>Resume</Text>
+          <If when={recvPhase() === "error"}>
+            <View class="flex-row items-center gap-2">
+              <Button variant="primary" onPress={startRecv}>
+                <Icon name="play" tone="primary-foreground" size={14} />
+                <Text>Try again</Text>
               </Button>
-            </If>
+              <Button variant="ghost" onPress={stopRecv}>
+                <Text>Dismiss</Text>
+              </Button>
+            </View>
           </If>
-          <If
-            when={idle()}
-            else={
-              <Button variant="primary" onPress={stopRecv}>
-                <Icon name="stop" tone="primary-foreground" size={14} />
-                <Text>Stop listening</Text>
-              </Button>
-            }
-          >
+          <If when={recvPhase() === "paused"}>
+            <Button onPress={toggleRecvPause}>
+              <Icon name="play" size={14} />
+              <Text>Resume</Text>
+            </Button>
+          </If>
+          <If when={recvPhase() === "live"}>
+            <Button onPress={toggleRecvPause}>
+              <Icon name="pause" size={14} />
+              <Text>Pause</Text>
+            </Button>
+          </If>
+          <If when={idle()}>
             <Button variant="primary" onPress={startRecv}>
               <Icon name="play" tone="primary-foreground" size={14} />
               <Text>Start listening</Text>
             </Button>
           </If>
+          <If when={!idle() && recvPhase() !== "error"}>
+            <Button variant="primary" onPress={stopRecv}>
+              <Icon name="stop" tone="primary-foreground" size={14} />
+              <Text>Stop listening</Text>
+            </Button>
+          </If>
         </View>
       </PageHeader>
       <If when={idle()}>
-        <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+        <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-8">
           <Card class="flex-col gap-3 p-5">
             <SectionLabel label="Receiver" />
             <Text class="text-[13px] font-medium text-foreground">

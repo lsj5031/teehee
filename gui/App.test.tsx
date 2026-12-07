@@ -107,6 +107,7 @@ test("writes audio preferences to app storage", async () => {
   await app.press("Audio");
   await app.press("Stable");
   await app.press("9000");
+  expect(app.texts()).toContain("fits 9000 MTU");
   await app.waitUntil(() => {
     const stored = app.storage()["teehee.preferences.v1"];
     return (
@@ -115,4 +116,45 @@ test("writes audio preferences to app storage", async () => {
       stored.includes('"mtu":9000')
     );
   });
+});
+
+test("validates and saves manual IPv6 receivers", async () => {
+  const app = await open("./App.tsx", { platform: "windows", width: 1060, height: 720 });
+  await app.press("Receivers");
+  await app.press("Add manually");
+  const input = "label:Receiver address";
+  for (const invalid of ["[::1", "[::1]:abc", "[::1]:65536", "host:0", "a:b:c"]) {
+    await app.type(input, invalid);
+    expect(app.enabled("Use receiver")).toBe(false);
+    await app.clear(input);
+  }
+  await app.type(input, "::1");
+  expect(app.enabled("Use receiver")).toBe(true);
+  await app.clear(input);
+  await app.type(input, "[::1]:55001");
+  await app.press("Use receiver");
+  expect(app.texts()).toContain("[::1]:55001");
+  await app.waitUntil(() => {
+    const stored = JSON.parse(app.storage()["teehee.receivers.v1"] ?? "[]");
+    return stored.some((entry: { host: string; port: number }) => entry.host === "::1" && entry.port === 55001);
+  });
+});
+
+test("opens and dismisses a sender error from the floating bar", async () => {
+  const app = await open("./App.tsx", {
+    platform: "windows", width: 1060, height: 720,
+    storage: {
+      "teehee.receivers.v1": JSON.stringify([{ id: "invalid", name: "Old receiver", host: "a:b:c", port: 5000 }]),
+      "teehee.preferences.v1": JSON.stringify({ source: "sine", reconnect: false }),
+    },
+  });
+  await app.waitUntil(() => app.texts().includes("Old receiver"));
+  await app.press("Start streaming");
+  await app.waitFor("Try again");
+  await app.press("Audio");
+  expect(app.texts()).toContain("Error");
+  expect(app.shows("Pause streaming")).toBe(false);
+  await app.press("View error");
+  await app.press("Dismiss");
+  expect(app.texts()).toContain("Start a stream");
 });

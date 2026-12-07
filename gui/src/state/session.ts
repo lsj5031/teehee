@@ -7,6 +7,7 @@
 import { computed, Notifications, signal, Storage } from "nsh";
 import { Application } from "nsh/desktop";
 import { Engine } from "teehee/native";
+import { formatReceiverAddress, type ReceiverAddress } from "../lib/receiver-address";
 
 export type Role = "send" | "recv";
 export type Page =
@@ -468,6 +469,9 @@ function scheduleSendRetry() {
 
 function applySend(state: NativeSend) {
   const next = asPhase(state.phase);
+  // A start rejected before the worker launches leaves the engine idle.
+  // Keep that command error visible until the user retries or dismisses it.
+  if (next === "idle" && phase() === "error") return;
   if (next === "idle" || next === "error") activeReceiver.set(undefined);
   if (next !== phase()) {
     if (next === "live" && !announcedLive) {
@@ -595,6 +599,7 @@ function applySend(state: NativeSend) {
 }
 
 function applyRecv(state: NativeRecv) {
+  if (state.phase === "idle" && recvPhase() === "error") return;
   recvPhase.set(asPhase(state.phase));
   recvPeak.set(state.peak);
   recvQueuedMs.set(state.queued_ms);
@@ -810,8 +815,8 @@ function pollStatus() {
   const logPath = status.log_path ?? "";
   if (logPath !== sessionLogPath()) sessionLogPath.set(logPath);
   if (
-    phase() === "idle" &&
-    recvPhase() === "idle" &&
+    status.send.phase === "idle" &&
+    status.recv.phase === "idle" &&
     !receiversSearching()
   ) {
     stopPolling();
@@ -851,9 +856,7 @@ export function startSend() {
     noteSendError("Choose a receiver first — search or add its IP address.");
     return;
   }
-  const address = target.host.includes(":")
-    ? `[${target.host}]:${target.port}`
-    : `${target.host}:${target.port}`;
+  const address = formatReceiverAddress(target);
   wantSend = true;
   // The first Start is a user gesture: ask for notification permission
   // here rather than at module load.
@@ -1080,21 +1083,7 @@ export async function loadLaunchAtLogin() {
   }
 }
 
-function splitAddress(input: string): { host: string; port: number } {
-  const trimmed = input.trim();
-  const bracketed = trimmed.match(/^\[([^\]]+)\](?::(\d+))?$/);
-  if (bracketed) {
-    return { host: bracketed[1], port: Number(bracketed[2] ?? 5000) };
-  }
-  const parts = trimmed.split(":");
-  if (parts.length === 2 && /^\d+$/.test(parts[1])) {
-    return { host: parts[0], port: Number(parts[1]) };
-  }
-  return { host: trimmed, port: 5000 };
-}
-
-export function addReceiver(name: string, address: string) {
-  const { host, port } = splitAddress(address);
+export function addReceiver(name: string, { host, port }: ReceiverAddress) {
   const id = `manual-${host}:${port}`;
   const entry: Receiver = {
     id,

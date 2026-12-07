@@ -1,4 +1,4 @@
-import { signal, Text, View, Scroll } from "nsh";
+import { computed, signal, Text, View, Scroll } from "nsh";
 import { Input } from "nsh/base";
 import {
   activeReceiver,
@@ -8,8 +8,9 @@ import {
   receiversSearching,
   refreshReceivers,
   setPage,
-  setReceiver,
 } from "../state/session";
+import { cx } from "../lib/format";
+import { parseReceiverAddress } from "../lib/receiver-address";
 import { Button } from "../ui/controls";
 import { Icon } from "../ui/icon";
 import { Card, SectionLabel } from "../ui/surfaces";
@@ -21,37 +22,55 @@ const manualName = signal("");
 const manualHost = signal("");
 
 function AddForm() {
+  const address = computed(() => parseReceiverAddress(manualHost()));
+  const issue = () => {
+    const result = address();
+    return manualHost().trim() && typeof result === "string" ? result : "";
+  };
   return (
     <Card class="flex-col gap-3 p-4">
       <SectionLabel label="Add a receiver" />
       <View class="flex-col gap-1.5">
-        <Text class="text-[11px] font-medium text-foreground">Name</Text>
-        <Input
-          value={manualName()}
-          onChange={({ value }) => manualName.set(value)}
-          placeholder="Living room"
-          class="h-8 rounded-(--radius) border border-input bg-background px-2.5 text-sm text-foreground"
-        />
-      </View>
-      <View class="flex-col gap-1.5">
         <Text class="text-[11px] font-medium text-foreground">Address</Text>
         <Input
+          accessibilityLabel="Receiver address"
           value={manualHost()}
           onChange={({ value }) => manualHost.set(value)}
           placeholder="192.168.1.111 or host:5000"
-          class="h-8 rounded-(--radius) border border-input bg-background px-2.5 font-mono text-sm text-foreground"
+          class={cx(
+            "h-8 rounded-(--radius) border bg-background px-2.5 font-mono text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:border-ring",
+            issue() ? "border-destructive" : "border-input",
+          )}
         />
-        <Text class="text-[10px] text-muted-foreground">
+        <Text class="text-[11px] text-muted-foreground">
           Accepts host, host:port, or [ipv6]:port. Saved on this PC; mDNS is
           not required.
+        </Text>
+        <If when={issue()}>
+          <Text class="text-[11px] text-destructive">{issue()}</Text>
+        </If>
+      </View>
+      <View class="flex-col gap-1.5">
+        <Text class="text-[11px] font-medium text-foreground">Name</Text>
+        <Input
+          accessibilityLabel="Receiver name"
+          value={manualName()}
+          onChange={({ value }) => manualName.set(value)}
+          placeholder="Living room"
+          class="h-8 rounded-(--radius) border border-input bg-background px-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:border-ring"
+        />
+        <Text class="text-[11px] text-muted-foreground">
+          Optional. Defaults to the host.
         </Text>
       </View>
       <View class="flex-row items-center gap-2">
         <Button
           variant="primary"
-          disabled={manualHost().trim().length === 0}
+          disabled={typeof address() === "string"}
           onPress={() => {
-            addReceiver(manualName(), manualHost().trim());
+            const target = address();
+            if (typeof target === "string") return;
+            addReceiver(manualName(), target);
             adding.set(false);
             setPage("stream");
           }}
@@ -71,7 +90,7 @@ export function ReceiversPage() {
   const saved = () => receivers().filter((entry) => entry.saved);
 
   return (
-    <View class="flex-1 flex-col">
+    <View class="w-full max-w-[780px] self-center flex-1 flex-col">
       <PageHeader
         title="Receivers"
         subtitle={
@@ -90,7 +109,7 @@ export function ReceiversPage() {
             <Text>{receiversSearching() ? "Searching" : "Search"}</Text>
           </Button>
           <Button
-            variant="secondary"
+            variant="ghost"
             onPress={() => adding.update((value) => !value)}
           >
             <Icon name="plus" size={14} />
@@ -99,7 +118,7 @@ export function ReceiversPage() {
         </View>
       </PageHeader>
 
-      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-24">
         <If when={adding()}>
           <AddForm />
         </If>
@@ -111,8 +130,7 @@ export function ReceiversPage() {
               <View
                 class="h-1.5 w-1.5 rounded-full"
                 classList={{
-                  "bg-live animate-pulse motion-reduce:animate-none":
-                    receiversSearching(),
+                  "bg-live": receiversSearching(),
                   "bg-idle": !receiversSearching(),
                 }}
               />
@@ -144,34 +162,7 @@ export function ReceiversPage() {
               </View>
             }
           >
-            <Each of={found()} key={(entry) => entry.id}>
-              {(entry) => (
-                <View class="flex-row items-center gap-3 rounded-(--radius) px-2.5 py-2">
-                  <View class="h-1.5 w-1.5 rounded-full bg-live" />
-                  <View class="flex-1 flex-col gap-0.5">
-                    <Text class="text-[13px] font-medium text-foreground">
-                      {entry().name}
-                    </Text>
-                    <Text class="text-[10px] text-muted-foreground">
-                      {entry().seen}
-                    </Text>
-                  </View>
-                  <Text class="font-mono text-[11px] text-muted-foreground">
-                    {entry().host}:{entry().port}
-                  </Text>
-                  <Button
-                    variant="ghost"
-                    class="h-6 px-2"
-                    onPress={() => {
-                      setReceiver(entry().id);
-                      setPage("stream");
-                    }}
-                  >
-                    <Text class="text-[11px]">Use</Text>
-                  </Button>
-                </View>
-              )}
-            </Each>
+            <ReceiverList foundOnly onChoose={() => setPage("stream")} />
           </If>
         </Card>
 

@@ -17,13 +17,13 @@ import { PageHeader } from "../components/page-header";
 
 export function SettingsPage() {
   return (
-    <View class="flex-1 flex-col">
+    <View class="w-full max-w-[780px] self-center flex-1 flex-col">
       <PageHeader
         title="Settings"
         subtitle="What this build does, and what it leaves for later."
       />
 
-      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-24">
         <Card class="flex-col gap-1 p-4">
           <SectionLabel label="Behavior" />
           <SwitchRow
@@ -60,7 +60,20 @@ export function SettingsPage() {
         </Card>
 
         <Card class="flex-col gap-2 p-4">
-          <SectionLabel label="Session log" />
+          <SectionLabel label="This build" />
+          <Text class="text-[11px] text-muted-foreground">
+            The local control port, follow-system-volume and the tray menu are
+            not exposed here yet.
+          </Text>
+        </Card>
+
+        <Card class="flex-col gap-2 p-4">
+          <SectionLabel label="Privacy and logs" />
+          <Text class="text-[11px] text-muted-foreground">
+            Audio travels over your local network to the receiver. It is not
+            encrypted or authenticated, so use teehee only on a network you
+            trust.
+          </Text>
           <Text class="font-mono text-[11px] text-foreground">
             {sessionLogPath() || "No session log — the log folder is not writable."}
           </Text>
@@ -68,23 +81,6 @@ export function SettingsPage() {
             One JSON object per second: packets, ring depth, drift and capture
             counters. The GUI keeps this history itself; no scheduled task is
             involved.
-          </Text>
-        </Card>
-
-        <Card class="flex-col gap-2 p-4">
-          <SectionLabel label="This build" />
-          <Text class="text-[11px] text-muted-foreground">
-            The local control port, follow-system-volume and the tray menu are
-            not exposed here yet. Audio is unencrypted, so use teehee only on a
-            network you trust.
-          </Text>
-        </Card>
-
-        <Card class="flex-col gap-2 p-4">
-          <SectionLabel label="Privacy" />
-          <Text class="text-[11px] text-muted-foreground">
-            Audio travels over your local network to the receiver. It is not
-            encrypted or authenticated.
           </Text>
         </Card>
 
@@ -99,14 +95,10 @@ export function SettingsPage() {
                 NSH 0.6 · native desktop
               </Text>
             </View>
-            <Text class="font-mono text-[10px] text-muted-foreground">
+            <Text class="font-mono text-[11px] text-muted-foreground">
               dev.teehee.desktop
             </Text>
           </View>
-          <Text class="border-t border-border pt-2 text-[10px] text-muted-foreground">
-            Audio is unencrypted and unauthenticated. Do not expose the
-            receiver port to the public internet.
-          </Text>
         </Card>
       </Scroll>
     </View>

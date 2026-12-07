@@ -18,7 +18,7 @@ function Endpoint(props: {
       <Text class="text-[13px] font-medium text-foreground w-[132px] truncate" classList={{ "text-right": props.align === "end" }}>
         {props.title}
       </Text>
-      <Text class="font-mono text-[10px] text-muted-foreground w-[132px] truncate" classList={{ "text-right": props.align === "end" }}>
+      <Text class="font-mono text-[11px] text-muted-foreground w-[132px] truncate" classList={{ "text-right": props.align === "end" }}>
         {props.subtitle}
       </Text>
     </View>
@@ -51,11 +51,11 @@ export function SignalPath(props: {
           <View
             class="h-1.5 w-1.5 rounded-full"
             classList={{
-              "bg-live animate-pulse motion-reduce:animate-none": props.active,
+              "bg-live": props.active,
               "bg-idle": !props.active,
             }}
           />
-          <Text class="text-[10px] text-muted-foreground">
+          <Text class="text-[11px] text-muted-foreground">
             {props.active ? "sending" : "idle"}
           </Text>
         </View>

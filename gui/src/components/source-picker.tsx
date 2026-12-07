@@ -52,10 +52,8 @@ export function SourcePicker(props: {
               onPress={() => props.onSelect(option().id)}
               selected={selected()}
               class={cx(
-                "flex-row items-start gap-3 rounded-(--radius) border p-3 text-left transition-colors ease-ui focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-                selected()
-                  ? "border-primary/40 bg-accent/60"
-                  : "border-border bg-card hover:bg-secondary/60",
+                "flex-row items-start gap-3 rounded-(--radius) p-3 text-left transition-colors ease-ui focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+                selected() ? "bg-accent/60" : "hover:bg-secondary/60",
               )}
             >
               <View
@@ -90,9 +88,9 @@ export function SourcePicker(props: {
       <View class="mt-1 flex-row items-center gap-3 rounded-(--radius) border border-border bg-secondary/50 px-3 py-2">
         <View class="flex-1 flex-col gap-1">
           <SectionLabel label="Input preview" />
-          <LevelMeter value={monitorPeak()} bars={30} height={28} />
-          <Text class="text-[9px] text-muted-foreground">
-            live once streaming
+          <LevelMeter value={monitorPeak()} bars={30} height={36} />
+          <Text class="text-[11px] text-muted-foreground">
+            preview while streaming
           </Text>
         </View>
         <Text class="font-mono text-[11px] text-muted-foreground">

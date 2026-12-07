@@ -48,12 +48,15 @@ function NavRow(props: { item: NavItem }) {
           : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground",
       )}
     >
-      <If when={selected()}>
-        <View class="h-3.5 w-0.5 rounded-full bg-primary" />
-      </If>
+      <View
+        class={cx(
+          "h-3.5 w-0.5 rounded-full",
+          selected() ? "bg-primary" : "bg-transparent",
+        )}
+      />
       <Icon
         name={props.item.icon}
-        tone={selected() ? "primary" : "muted-foreground"}
+        tone={selected() ? "foreground" : "muted-foreground"}
       />
       <Text class="text-[13px] font-medium flex-1 text-left">
         {props.item.label}
@@ -65,7 +68,7 @@ function NavRow(props: { item: NavItem }) {
               : recvPhase() === "live" || recvPhase() === "paused")
           }
       >
-        <View class="h-1.5 w-1.5 rounded-full bg-live animate-pulse motion-reduce:animate-none" />
+        <View class="h-1.5 w-1.5 rounded-full bg-live" />
       </If>
     </BaseButton>
   );
@@ -77,7 +80,7 @@ export function Sidebar() {
   return (
     <View class="w-[216px] shrink-0 flex-col gap-5 border-r border-sidebar-border bg-sidebar px-3 pb-3 pt-4">
       <View class="flex-col gap-2">
-        <Text class="px-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+        <Text class="px-1 text-[11px] font-medium text-muted-foreground">
           This device
         </Text>
         <Segmented

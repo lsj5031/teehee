@@ -73,7 +73,7 @@ const checks = computed(() => {
 function Counter(props: { label: string; value: string; detail: string }) {
   return (
     <View class="flex-col gap-0.5 py-1.5">
-      <Text class="text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+      <Text class="text-[11px] font-medium text-muted-foreground">
         {props.label}
       </Text>
       <Text class="font-mono text-[13px] text-foreground">{props.value}</Text>
@@ -85,7 +85,12 @@ function Counter(props: { label: string; value: string; detail: string }) {
 function EventsCard() {
   return (
     <Card class="flex-col gap-1 p-4">
-      <SectionLabel label="Events" />
+      <View class="flex-row items-center justify-between">
+        <SectionLabel label="Events" />
+        <Button variant="ghost" class="h-6 px-2" onPress={() => events.set([])}>
+          <Text class="text-[11px]">Clear</Text>
+        </Button>
+      </View>
       <If
         when={events().length > 0}
         else={
@@ -97,11 +102,11 @@ function EventsCard() {
         <Each of={events()} key={(event, index) => `${event.time}-${index}`}>
           {(event) => (
             <View class="flex-row items-start gap-3 border-t border-border py-1.5">
-              <Text class="font-mono text-[10px] text-muted-foreground">
+              <Text class="font-mono text-[11px] text-muted-foreground">
                 {event().time}
               </Text>
               <Text
-                class="font-mono text-[10px] w-8"
+                class="font-mono text-[11px] w-8"
                 classList={{
                   "text-warning": event().level === "warn",
                   "text-destructive": event().level === "error",
@@ -110,7 +115,7 @@ function EventsCard() {
               >
                 {event().level}
               </Text>
-              <Text class="flex-1 font-mono text-[10px] text-foreground">
+              <Text class="flex-1 font-mono text-[11px] text-foreground">
                 {event().text}
               </Text>
             </View>
@@ -123,17 +128,14 @@ function EventsCard() {
 
 function SenderDiagnostics() {
   return (
-    <View class="flex-1 flex-col">
+    <View class="w-full max-w-[780px] self-center flex-1 flex-col">
       <PageHeader
         title="Diagnostics"
         subtitle="Evidence for the sender's health, not a replacement for it."
       >
-        <Button variant="ghost" onPress={() => events.set([])}>
-          <Text>Clear</Text>
-        </Button>
       </PageHeader>
 
-      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-24">
         <Card class="flex-col gap-1 p-4">
           <SectionLabel label="Checks" />
           <Each of={checks()} key={(check) => check.title}>
@@ -144,10 +146,10 @@ function SenderDiagnostics() {
                   tone={check().ok ? "live" : "warning"}
                 />
                 <View class="flex-1 flex-col gap-0.5">
-                  <Text class="text-[12px] text-foreground">
+                  <Text class="text-[13px] text-foreground">
                     {check().title}
                   </Text>
-                  <Text class="text-[10px] text-muted-foreground">
+                  <Text class="text-[11px] text-muted-foreground">
                     {check().detail}
                   </Text>
                 </View>
@@ -242,17 +244,14 @@ function SenderDiagnostics() {
 
 function ReceiverDiagnostics() {
   return (
-    <View class="flex-1 flex-col">
+    <View class="w-full max-w-[780px] self-center flex-1 flex-col">
       <PageHeader
         title="Diagnostics"
         subtitle="Evidence for the receiver's health, not a replacement for it."
       >
-        <Button variant="ghost" onPress={() => events.set([])}>
-          <Text>Clear</Text>
-        </Button>
       </PageHeader>
 
-      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-24">
         <If when={recvError() !== ""}>
           <Callout tone="error" title="Receiver stopped" detail={recvError()} />
         </If>

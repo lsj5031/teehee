@@ -24,7 +24,7 @@ import { SourcePicker } from "../components/source-picker";
 
 export function AudioPage() {
   return (
-    <View class="flex-1 flex-col">
+    <View class="w-full max-w-[780px] self-center flex-1 flex-col">
       <PageHeader
         title="Audio & network"
         subtitle="How this PC is captured, and how packets fit the link."
@@ -34,7 +34,7 @@ export function AudioPage() {
         </Button>
       </PageHeader>
 
-      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-7 pb-24">
+      <Scroll scrollbar={true} class="flex-1" contentClass="flex-col gap-5 px-6 pb-24">
         <Card class="flex-col gap-3 p-4">
           <SectionLabel label="Capture" />
           <SourcePicker source={source()} onSelect={setSource} />
@@ -48,17 +48,6 @@ export function AudioPage() {
             fits={fitsMtu()}
             onChange={setPreset}
           />
-          <View class="flex-col gap-1.5 border-t border-border pt-3">
-            <Text class="text-[11px] text-muted-foreground">
-              Low latency · 2 ms · 500 packets/s · {kilobytes(793)} per packet
-            </Text>
-            <Text class="text-[11px] text-muted-foreground">
-              Balanced · 3 ms · 333 packets/s · {kilobytes(1177)} per packet
-            </Text>
-            <Text class="text-[11px] text-muted-foreground">
-              Stable · 20 ms · 50 packets/s · {kilobytes(7705)} per packet
-            </Text>
-          </View>
         </Card>
 
         <If when={!fitsMtu()}>

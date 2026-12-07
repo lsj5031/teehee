@@ -2,6 +2,7 @@ import { Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { computed } from "nsh";
 import { cx } from "../lib/format";
+import { formatReceiverAddress } from "../lib/receiver-address";
 import {
   receivers,
   selectedReceiverId,
@@ -14,9 +15,14 @@ export function ReceiverList(props: {
   onChoose?: () => void;
   onAdd?: () => void;
   savedOnly?: boolean;
+  foundOnly?: boolean;
 }) {
   const rows = computed(() =>
-    props.savedOnly ? receivers().filter((entry) => entry.saved) : receivers(),
+    props.savedOnly
+      ? receivers().filter((entry) => entry.saved)
+      : props.foundOnly
+        ? receivers().filter((entry) => !entry.saved)
+        : receivers(),
   );
 
   return (
@@ -51,7 +57,7 @@ export function ReceiverList(props: {
                 </Text>
               </View>
               <Text class="font-mono text-[11px] text-muted-foreground">
-                {entry().host}:{entry().port}
+                {formatReceiverAddress(entry())}
               </Text>
               <If when={selected()}>
                 <Icon name="check" tone="primary" />

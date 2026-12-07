@@ -1,6 +1,7 @@
 import { Text, View } from "nsh";
 import { kilobytes } from "../lib/format";
 import {
+  mtu,
   packetBytes,
   preset,
   setPreset,
@@ -31,7 +32,7 @@ export function QualityPicker(props: {
         onChange={props.onChange}
       />
       <View class="flex-row items-center justify-between gap-3">
-        <Text class="text-[11px] text-muted-foreground">
+        <Text class="font-mono text-[11px] text-muted-foreground">
           {props.chunkMs} ms chunks · ~{Math.round(1000 / props.chunkMs)}{" "}
           packets/s · {kilobytes(packetBytes())} per packet
         </Text>
@@ -44,7 +45,7 @@ export function QualityPicker(props: {
             }}
           />
           <Text class="text-[10px] text-muted-foreground">
-            {props.fits ? "fits 1500 MTU" : "fragments"}
+            {props.fits ? `fits ${mtu()} MTU` : "fragments"}
           </Text>
         </View>
       </View>

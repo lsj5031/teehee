@@ -14,10 +14,10 @@ function WindowControl(props: { kind: "minimize" | "maximize" | "close" }) {
       focusable={false}
     >
       <If when={props.kind === "minimize"}>
-        <View class="h-px w-2.5 bg-foreground/70 group-active:bg-destructive-foreground" />
+        <View class="h-px w-2.5 bg-foreground/70" />
       </If>
       <If when={props.kind === "maximize"}>
-        <View class="h-2.5 w-2.5 rounded-sm border border-foreground/70 group-active:border-destructive-foreground" />
+        <View class="h-2.5 w-2.5 rounded-sm border border-foreground/70" />
       </If>
       <If when={props.kind === "close"}>
         <View class="relative h-2.5 w-2.5">

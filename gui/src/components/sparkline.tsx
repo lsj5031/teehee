@@ -28,6 +28,7 @@ export function Sparkline(props: {
     <View
       class={cx("flex-row items-end gap-0.5", props.class)}
       style={{ height }}
+      accessibilityLabel="Signal history, last 60 seconds"
     >
       <Each of={bars()} key="index">
         {(bar) => (

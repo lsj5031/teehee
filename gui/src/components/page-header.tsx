@@ -8,7 +8,7 @@ export function PageHeader(props: {
   children?: JSX.Element;
 }) {
   return (
-    <View class="flex-row items-end justify-between gap-6 px-7 pb-5 pt-6">
+    <View class="flex-row items-end justify-between gap-6 px-6 pb-5 pt-6">
       <View class="flex-col gap-1 min-w-0">
         <Text class="text-xl font-semibold tracking-tight text-foreground">
           {props.title}

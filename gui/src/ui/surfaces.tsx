@@ -20,7 +20,7 @@ export function Card(props: { children?: JSX.Element; class?: string }) {
 /** A small uppercase group label. */
 export function SectionLabel(props: { label: string }) {
   return (
-    <Text class="text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+    <Text class="text-[11px] font-medium text-muted-foreground">
       {props.label}
     </Text>
   );
@@ -31,7 +31,7 @@ export type ChipTone = "live" | "idle" | "waiting" | "warning" | "error";
 const chipTones: Record<ChipTone, string> = {
   live: "border-live/25 bg-live/10 text-live",
   idle: "border-border bg-secondary text-muted-foreground",
-  waiting: "border-border bg-secondary text-muted-foreground",
+  waiting: "border-border bg-secondary text-foreground",
   warning: "border-warning/30 bg-warning/10 text-warning",
   error: "border-destructive/30 bg-destructive/10 text-destructive",
 };
@@ -74,7 +74,7 @@ export function Stat(props: {
 }) {
   return (
     <View class="flex-col gap-1">
-      <Text class="text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+      <Text class="text-[11px] font-medium text-muted-foreground">
         {props.label}
       </Text>
       <View class="flex-row items-baseline gap-1.5">

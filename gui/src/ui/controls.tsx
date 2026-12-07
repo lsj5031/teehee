@@ -47,7 +47,7 @@ export function IconButton(props: {
   icon: IconName;
   label: string;
   onPress?: () => void;
-  tone?: "muted-foreground" | "foreground" | "primary-foreground";
+  tone?: "muted-foreground" | "foreground" | "primary-foreground" | "destructive";
   class?: string;
 }) {
   return (
@@ -91,7 +91,7 @@ export function Segmented<T extends string>(props: {
             class={cx(
               "h-7 flex-1 items-center justify-center rounded-(--radius-inset) px-2.5 transition-colors ease-ui focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
               option().value === props.value
-                ? "bg-card text-foreground shadow-sm"
+                ? "bg-card text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -124,9 +124,10 @@ export function SwitchRow(props: {
         checked={props.checked}
         onChange={(event) => props.onChange(event.checked)}
         accessibilityLabel={props.label}
-        class="ml-auto w-9 shrink-0 grow-0"
-        trackClass="h-5 w-9 p-0.5 rounded-full bg-muted transition-colors ease-ui checked:bg-primary"
-        thumbClass="h-4 w-4 rounded-full bg-card shadow-sm transition-transform ease-ui checked:translate-x-4"
+        hitSlop={8}
+        class="ml-auto w-9 shrink-0 grow-0 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+        trackClass="h-5 w-9 p-0.5 rounded-full bg-input transition-colors ease-ui checked:bg-primary"
+        thumbClass="h-4 w-4 rounded-full bg-card transition-transform ease-ui checked:translate-x-4"
       />
     </View>
   );
@@ -140,7 +141,7 @@ export function Field(props: {
 }) {
   return (
     <View class="flex-col gap-1.5">
-      <Text class="text-xs font-medium text-foreground">{props.label}</Text>
+      <Text class="text-[13px] font-medium text-foreground">{props.label}</Text>
       {props.children}
       <If when={props.hint}>
         <Text class="text-[11px] text-muted-foreground">{props.hint}</Text>
