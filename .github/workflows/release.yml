@@ -180,7 +180,7 @@ jobs:
       - name: Install NSH (macOS / Linux)
         if: runner.os != 'Windows'
         env:
-          NSH_VERSION: v0.6.0
+          NSH_VERSION: v0.8.1
         run: |
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -188,7 +188,7 @@ jobs:
       - name: Install NSH (Windows)
         if: runner.os == 'Windows'
         env:
-          NSH_VERSION: v0.6.0
+          NSH_VERSION: v0.8.1
         shell: pwsh
         run: |
           irm https://nsh.dev/install.ps1 | iex

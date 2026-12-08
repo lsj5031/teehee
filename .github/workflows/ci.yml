@@ -70,7 +70,7 @@ jobs:
 
       - name: Install NSH CLI
         env:
-          NSH_VERSION: v0.6.0
+          NSH_VERSION: v0.8.1
         run: |
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"

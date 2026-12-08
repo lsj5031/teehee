@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "build": 1,
   "icon": "assets/icon.png",
-  "nsh": ">=0.6",
+  "nsh": ">=0.8",
   "rust": ".",
   "theme": "theme.json",
   "appearance": "system",
