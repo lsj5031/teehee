@@ -1,12 +1,6 @@
 import { Text, View } from "nsh";
 import { kilobytes } from "../lib/format";
-import {
-  mtu,
-  packetBytes,
-  preset,
-  setPreset,
-  type Preset,
-} from "../state/session";
+import { mtu, packetBytes, type Preset } from "../state/session";
 import { Segmented } from "../ui/controls";
 
 const presets = [
@@ -51,12 +45,4 @@ export function QualityPicker(props: {
       </View>
     </View>
   );
-}
-
-/** Used by both pages; keeps the preset wiring in one place. */
-export function useQuality() {
-  return {
-    preset,
-    setPreset,
-  };
 }
