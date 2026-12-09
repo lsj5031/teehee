@@ -1371,7 +1371,7 @@ dependencies = [
  "nsh-base",
  "nsh-core",
  "serde_json",
- "teehee",
+ "teehee-audio",
 ]
 
 [[package]]
@@ -2192,7 +2192,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "teehee"
+name = "teehee-audio"
 version = "0.4.0"
 dependencies = [
  "anyhow",

@@ -27,8 +27,8 @@ mod common;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use teehee::network::{Receiver, Sender};
-use teehee::protocol::{Packet, HEADER_LEN};
+use teehee_audio::network::{Receiver, Sender};
+use teehee_audio::protocol::{Packet, HEADER_LEN};
 
 const SAMPLE_RATE_HZ: u32 = 48_000;
 // Mono (channels = 1) so packets stay inside MTU at chunk_ms = 5.

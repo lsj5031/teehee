@@ -36,8 +36,8 @@ mod common;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use teehee::mtu_budget::{compute_budget, exceeds_budget};
-use teehee::protocol::{Packet, HEADER_LEN};
+use teehee_audio::mtu_budget::{compute_budget, exceeds_budget};
+use teehee_audio::protocol::{Packet, HEADER_LEN};
 
 const SAMPLE_RATE_HZ: u32 = 48_000;
 const STEREO_CHANNELS: u8 = 2;
@@ -183,7 +183,7 @@ fn chunk_ms_1_stereo_fits_at_every_boundary_mtu() {
 // `encoded.len() > max_payload_bytes`, increment a fragmentations
 // counter, and proceed (no drop). A passing test asserts that the
 // shape of `main.rs`'s counter-increment matches what the
-// `exceeds_budget` helper exposes via `teehee::mtu_budget`. A
+// `exceeds_budget` helper exposes via `teehee_audio::mtu_budget`. A
 // future-drift divergence (e.g. someone changes run_send to
 // <= instead of >) surfaces here.
 #[test]
@@ -287,7 +287,7 @@ fn sine_sender_loopback_fragmentations_counter_matches_overshoot_rate() {
     }
     use std::sync::Arc;
     use std::time::{Duration, Instant};
-    use teehee::network::{Receiver, Sender};
+    use teehee_audio::network::{Receiver, Sender};
 
     // Configuration chosen so the math is unambiguous:
     //   chunk_ms = 170, stereo (2 ch), 48 kHz f32
@@ -317,12 +317,12 @@ fn sine_sender_loopback_fragmentations_counter_matches_overshoot_rate() {
     // sample-rate bump) is caught here too, not just at `Packet::encode`
     // runtime.
     assert!(
-        chunk_samples * 4 <= teehee::protocol::MAX_PAYLOAD_LEN,
+        chunk_samples * 4 <= teehee_audio::protocol::MAX_PAYLOAD_LEN,
         "encoded payload ({} bytes) must fit u16 payload_len cap ({})",
         chunk_samples * 4,
-        teehee::protocol::MAX_PAYLOAD_LEN
+        teehee_audio::protocol::MAX_PAYLOAD_LEN
     );
-    let expected_encoded_size = teehee::protocol::HEADER_LEN + chunk_samples * 4;
+    let expected_encoded_size = teehee_audio::protocol::HEADER_LEN + chunk_samples * 4;
     assert_eq!(
         expected_encoded_size, 65_305,
         "encoded-size sanity pin — drift here means HEAD/samples-per-packet math changed"

@@ -4,7 +4,7 @@
 use clap::error::ErrorKind;
 use clap::Parser as _;
 
-use teehee::cli::{Cli, Command};
+use teehee_audio::cli::{Cli, Command};
 
 fn parse(args: &[&str]) -> Result<Cli, clap::Error> {
     let iter = std::iter::once("teehee").chain(args.iter().copied());
@@ -262,7 +262,7 @@ fn send_mdns_parses_without_host() {
     assert!(args.mdns);
     assert!(args.host.is_none() && args.host_flag.is_none());
     let target = args.validate().expect("validate accepts mdns");
-    assert!(matches!(target, teehee::cli::ResolvedTarget::Mdns { .. }));
+    assert!(matches!(target, teehee_audio::cli::ResolvedTarget::Mdns { .. }));
 }
 
 #[test]

@@ -349,5 +349,5 @@ fn auto_non_windows_strict_loopback_env_var_surfaces_windows_only_error() {
 }
 
 mod audio_io {
-    pub use teehee::audio_io::*;
+    pub use teehee_audio::audio_io::*;
 }

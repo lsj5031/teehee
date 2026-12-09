@@ -1,7 +1,7 @@
 //! Integration tests for the `jitter` module — exercise the public
 //! `JitterBuffer` interface (push / pop_frames / stats).
 
-use teehee::jitter::{JitterBuffer, PushOutcome};
+use teehee_audio::jitter::{JitterBuffer, PushOutcome};
 
 const SAMPLES_PER_PACKET: usize = 4;
 const CAPACITY_PACKETS: usize = 8;

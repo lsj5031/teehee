@@ -9,5 +9,5 @@ publish = false
 [dependencies]
 nsh-core = "0.8.1"
 nsh-base = "0.8.1"
-teehee = { path = ".." }
+teehee-audio = { path = ".." }
 serde_json = "1"

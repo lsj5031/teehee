@@ -35,22 +35,22 @@ use std::time::{Duration, Instant};
 use clap::Parser;
 use tracing::{info, warn};
 
-use teehee::audio_io;
-use teehee::audio_io::{AudioCapture, PlayerConfig};
-use teehee::buffer_budget::compute_capacity_packets;
-use teehee::capture_ring::CaptureRing;
-use teehee::cli::{CaptureSource, Cli, Command, RecvArgs, ResolvedTarget, SendArgs};
-use teehee::clock_drift::{ClockDriftTracker, Ema};
-use teehee::control::{self, ControlState, GainSource};
-use teehee::discovery;
-use teehee::format_pipeline::FormatPipeline;
-use teehee::generated::SineSource;
-use teehee::jitter::JitterBuffer;
-use teehee::jsonl_log::{JsonVal, JsonlLogger};
-use teehee::mtu_budget::compute_budget;
-use teehee::network::{Receiver, Sender};
-use teehee::protocol::{DecodeStats, Packet, HEADER_LEN, MAX_PAYLOAD_LEN};
-use teehee::single_instance::{SingleInstanceGuard, SEND_MUTEX_NAME};
+use teehee_audio::audio_io;
+use teehee_audio::audio_io::{AudioCapture, PlayerConfig};
+use teehee_audio::buffer_budget::compute_capacity_packets;
+use teehee_audio::capture_ring::CaptureRing;
+use teehee_audio::cli::{CaptureSource, Cli, Command, RecvArgs, ResolvedTarget, SendArgs};
+use teehee_audio::clock_drift::{ClockDriftTracker, Ema};
+use teehee_audio::control::{self, ControlState, GainSource};
+use teehee_audio::discovery;
+use teehee_audio::format_pipeline::FormatPipeline;
+use teehee_audio::generated::SineSource;
+use teehee_audio::jitter::JitterBuffer;
+use teehee_audio::jsonl_log::{JsonVal, JsonlLogger};
+use teehee_audio::mtu_budget::compute_budget;
+use teehee_audio::network::{Receiver, Sender};
+use teehee_audio::protocol::{DecodeStats, Packet, HEADER_LEN, MAX_PAYLOAD_LEN};
+use teehee_audio::single_instance::{SingleInstanceGuard, SEND_MUTEX_NAME};
 
 fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
@@ -979,7 +979,7 @@ fn run_send(args: &SendArgs) -> anyhow::Result<()> {
                 send_drift_ppm.store(ppm.to_bits(), Ordering::Relaxed);
                 send_drift_slope.store(drift.current_slope().to_bits(), Ordering::Relaxed);
                 if ppm != 0.0 {
-                    pacer.set_period(teehee::clock_drift::period_for_ppm(base_period, ppm));
+                    pacer.set_period(teehee_audio::clock_drift::period_for_ppm(base_period, ppm));
                 }
             } else {
                 bursting = false;
@@ -1382,7 +1382,7 @@ fn run_recv(args: &RecvArgs) -> anyhow::Result<()> {
     let player_cfg_slot: Arc<OnceLock<PlayerConfig>> = Arc::new(OnceLock::new());
     // Decode-side stats aggregator (Tier 1 #9 — "Stats gap"). The
     // receiver thread bumps the matching counter on every
-    // Packet::decode Err via teehee::protocol::DecodeStats::record.
+    // Packet::decode Err via teehee_audio::protocol::DecodeStats::record.
     // The periodic stats thread (gated by --stats) snapshots and
     // logs the per-category breakdown alongside jitter / format
     // stats. The per-packet warn! on decode Err fires regardless
@@ -1465,7 +1465,7 @@ fn run_recv(args: &RecvArgs) -> anyhow::Result<()> {
             // it re-learns on the post-burst signal; the
             // proportional term holds the fill meanwhile.
             if let Some(prev) = state.last_raw_queued {
-                if teehee::clock_drift::fill_jump_ms(
+                if teehee_audio::clock_drift::fill_jump_ms(
                     prev,
                     qf,
                     state.input_rate_hz,
@@ -1762,9 +1762,9 @@ fn run_recv(args: &RecvArgs) -> anyhow::Result<()> {
                     // holding the rx_state lock during logging.
                     drop(state_guard);
                     match push_result {
-                        teehee::jitter::PushOutcome::Stored
-                        | teehee::jitter::PushOutcome::Late
-                        | teehee::jitter::PushOutcome::Duplicate => {}
+                        teehee_audio::jitter::PushOutcome::Stored
+                        | teehee_audio::jitter::PushOutcome::Late
+                        | teehee_audio::jitter::PushOutcome::Duplicate => {}
                         other => {
                             warn!(?other, seq = pkt.sequence, "non-Stored push");
                         }
@@ -1976,7 +1976,7 @@ fn spawn_periodic_receiver_stats(
 
 /// Enumerate audio devices via cpal and print a short table.
 fn run_devices() -> anyhow::Result<()> {
-    use teehee::audio_io::{list_input_devices, list_output_devices};
+    use teehee_audio::audio_io::{list_input_devices, list_output_devices};
 
     println!("Input (capture) devices:");
     let inputs = list_input_devices();

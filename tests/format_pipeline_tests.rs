@@ -1,6 +1,6 @@
 //! Integration tests for the slice-7 receiver format-reconciliation
 //! pipeline (Tier 2 #6). All access goes through the public
-//! `teehee::` lib-root API so a regression in any module's re-export
+//! `teehee_audio::` lib-root API so a regression in any module's re-export
 //! or public signature surfaces here, not only inside the modules'
 //! own unit tests.
 //!
@@ -12,8 +12,8 @@
 //! the *composition* — sizing math, channel-reconciliation chaining,
 //! and pass-through identity when formats match.
 
-use teehee::format_pipeline::{FormatPipeline, FormatStats};
-use teehee::jitter::JitterBuffer;
+use teehee_audio::format_pipeline::{FormatPipeline, FormatStats};
+use teehee_audio::jitter::JitterBuffer;
 
 /// 4 packets × 20 ms at 48 kHz stereo = 1920 interleaved f32 samples
 /// per packet (960 frames × 2 channels = 1920 samples). Matches the
@@ -37,7 +37,7 @@ fn jitter_drain_through_pipeline_preserves_dc_across_sr_and_channels() {
     for seq in 0..3u32 {
         let packet = vec![0.5_f32; SAMPLES_PER_PACKET];
         let outcome = jb.push(seq, &packet);
-        assert_eq!(outcome, teehee::jitter::PushOutcome::Stored);
+        assert_eq!(outcome, teehee_audio::jitter::PushOutcome::Stored);
     }
 
     let mut pipeline = FormatPipeline::new(48_000, 44_100, 2, 1);
@@ -120,7 +120,7 @@ fn pipeline_passthrough_via_jitter_is_byte_identical() {
     }
     assert_eq!(stereo_input.len(), SAMPLES_PER_PACKET);
     let outcome = jb.push(0, &stereo_input);
-    assert_eq!(outcome, teehee::jitter::PushOutcome::Stored);
+    assert_eq!(outcome, teehee_audio::jitter::PushOutcome::Stored);
 
     let mut pipeline = FormatPipeline::new(48_000, 48_000, 2, 2);
     assert!(
@@ -171,7 +171,7 @@ fn scratch_sizing_2x_downsample_to_mono() {
     let mut packet = vec![0.7_f32; SAMPLES_PER_PACKET];
     for seq in 0..4u32 {
         let outcome = jb.push(seq, &packet);
-        assert_eq!(outcome, teehee::jitter::PushOutcome::Stored);
+        assert_eq!(outcome, teehee_audio::jitter::PushOutcome::Stored);
     }
     packet.clear();
     let mut pipeline = FormatPipeline::new(96_000, 48_000, 2, 1);

@@ -5,8 +5,8 @@
 //! algorithm and the cross-platform non-Windows stub error. This
 //! file's value is verifying the *public* surface that the sender
 //! pipeline + downstream callers actually use: the
-//! `teehee::loopback::LoopbackCapturer` and
-//! `teehee::audio_io::LoopbackCapturer` (re-export) paths are
+//! `teehee_audio::loopback::LoopbackCapturer` and
+//! `teehee_audio::audio_io::LoopbackCapturer` (re-export) paths are
 //! the same type, and `Box<dyn AudioCapture>` exposes the right
 //! dyn-dispatch behavior.
 //!
@@ -18,8 +18,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use teehee::audio_io::{self, AudioCapture, CapturedSampleFormat, CapturerConfig};
-use teehee::loopback::LoopbackCapturer;
+use teehee_audio::audio_io::{self, AudioCapture, CapturedSampleFormat, CapturerConfig};
+use teehee_audio::loopback::LoopbackCapturer;
 
 /// In-memory scripted sample source yielding pre-built f32 packets.
 /// Mirrors the `ScriptedSource` declared inside `src/loopback.rs::unit`
@@ -41,7 +41,7 @@ impl ScriptedSource {
     }
 }
 
-impl teehee::loopback::LoopbackSampleSource for ScriptedSource {
+impl teehee_audio::loopback::LoopbackSampleSource for ScriptedSource {
     fn next_packet(&mut self) -> anyhow::Result<Option<Vec<f32>>> {
         thread::sleep(Duration::from_millis(5));
         if self.yielded < self.packets.len() {
@@ -61,8 +61,8 @@ impl teehee::loopback::LoopbackSampleSource for ScriptedSource {
 #[test]
 fn audio_io_re_export_of_loopback_capturer_is_type_identical() {
     // The user's spec requires the loopback path to be reachable as
-    // `teehee::audio_io::LoopbackCapturer`. Verify it's literally the
-    // same type as the source-of-truth `teehee::loopback::LoopbackCapturer`
+    // `teehee_audio::audio_io::LoopbackCapturer`. Verify it's literally the
+    // same type as the source-of-truth `teehee_audio::loopback::LoopbackCapturer`
     // — a regression that introduces a wrapper type would silently
     // break the trait dispatch below.
     fn assertion<T>(_: T)
@@ -82,7 +82,7 @@ fn audio_io_re_export_of_loopback_capturer_is_type_identical() {
         |_packet: &[f32]| {},
     )
     .expect("test open");
-    // Capture the cap from `teehee::audio_io::LoopbackCapturer` (the
+    // Capture the cap from `teehee_audio::audio_io::LoopbackCapturer` (the
     // re-export) and verify it satisfies the trait bound that the
     // dispatch path requires.
     let audio_io_cap: audio_io::LoopbackCapturer = cap;
@@ -160,11 +160,11 @@ fn loopback_capturer_default_errors_on_non_windows_under_public_path() {
     // `LoopbackCapturer::open_default` returns Err with a message
     // that gives the operator an actionable next step (use
     // `--capture-source=default` + BlackHole / PulseAudio monitor,
-    // or `--sine`). Verified *via* both the `teehee::loopback::` and
-    // `teehee::audio_io::` paths to pin the re-export.
+    // or `--sine`). Verified *via* both the `teehee_audio::loopback::` and
+    // `teehee_audio::audio_io::` paths to pin the re-export.
     #[cfg(not(target_os = "windows"))]
     {
-        let r1 = teehee::loopback::LoopbackCapturer::open_default(|_packet: &[f32]| {});
+        let r1 = teehee_audio::loopback::LoopbackCapturer::open_default(|_packet: &[f32]| {});
         let r2 = audio_io::LoopbackCapturer::open_default(|_packet: &[f32]| {});
         for (path_name, result) in [("loopback::", &r1), ("audio_io::", &r2)] {
             let err = result.as_ref().unwrap_err();

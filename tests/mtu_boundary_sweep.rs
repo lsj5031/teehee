@@ -37,7 +37,7 @@
 
 mod common;
 
-use teehee::protocol::HEADER_LEN;
+use teehee_audio::protocol::HEADER_LEN;
 
 const SAMPLE_RATE_HZ: u32 = 48_000;
 const CHANNELS: u8 = 2; // default stereo — the pre-existing config that fragments at the default

@@ -1,17 +1,17 @@
 //! Slice 10 (Tier 3 #9) receiver-side buffer-budget integration tests.
 //!
 //! Cross-platform (no cpal, no UDP): exercises
-//! [`teehee::buffer_budget::compute_capacity_packets`] at every
+//! [`teehee_audio::buffer_budget::compute_capacity_packets`] at every
 //! documented boundary, the new
-//! [`teehee::jitter::Stats::ring_overruns`] counter signal via
+//! [`teehee_audio::jitter::Stats::ring_overruns`] counter signal via
 //! direct JitterBuffer::push / pop sequencing, and a regression
 //! check that the slice-6 Stats fields still surface unchanged.
 
-use teehee::buffer_budget::{
+use teehee_audio::buffer_budget::{
     compute_capacity_packets, validate_buffer_ms, BufferError, RX_BUFFER_DEFAULT_MS,
     RX_BUFFER_MAX_MS, RX_BUFFER_MIN_MS,
 };
-use teehee::jitter::{JitterBuffer, PushOutcome, Stats};
+use teehee_audio::jitter::{JitterBuffer, PushOutcome, Stats};
 
 const DEFAULT_TX_HZ: u32 = 48_000;
 const DEFAULT_TX_CH: u8 = 2;

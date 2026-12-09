@@ -18,8 +18,8 @@
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
-use teehee::generated::SineSource;
-use teehee::protocol::Packet;
+use teehee_audio::generated::SineSource;
+use teehee_audio::protocol::Packet;
 
 /// Return a localhost `SocketAddr` with port `0` so the OS picks a
 /// free ephemeral port. The receiver binds here; the actual port

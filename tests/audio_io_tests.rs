@@ -5,7 +5,7 @@
 
 mod common;
 
-use teehee::audio_io;
+use teehee_audio::audio_io;
 
 #[test]
 fn list_devices_returns_at_least_one_on_hosts_with_hardware() {

@@ -1,7 +1,7 @@
 //! Integration tests for the `protocol` module — exercise the public
 //! encode / decode interface through real packets, no mocks.
 
-use teehee::protocol::{Packet, ProtocolError, SampleFormat, HEADER_LEN, MAGIC, VERSION};
+use teehee_audio::protocol::{Packet, ProtocolError, SampleFormat, HEADER_LEN, MAGIC, VERSION};
 
 fn f32_pkt(seq: u32, frame_ts: u64, samples: &[f32]) -> Packet {
     Packet::new(seq, frame_ts, 48_000, 2, samples)

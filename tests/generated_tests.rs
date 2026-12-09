@@ -2,7 +2,7 @@
 //! sine source used by `--sine` dry-run mode and the localhost smoke
 //! integration test.
 
-use teehee::generated::SineSource;
+use teehee_audio::generated::SineSource;
 
 /// Build the default 48 kHz stereo 440 Hz source.
 fn source() -> SineSource {

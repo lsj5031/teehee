@@ -12,10 +12,10 @@ mod common;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use teehee::generated::SineSource;
-use teehee::jitter::{JitterBuffer, PushOutcome};
-use teehee::network::{Receiver, Sender};
-use teehee::protocol::{DecodeStats, Packet};
+use teehee_audio::generated::SineSource;
+use teehee_audio::jitter::{JitterBuffer, PushOutcome};
+use teehee_audio::network::{Receiver, Sender};
+use teehee_audio::protocol::{DecodeStats, Packet};
 
 const SAMPLE_RATE_HZ: u32 = 48_000;
 const CHANNELS: u8 = 2;

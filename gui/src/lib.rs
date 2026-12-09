@@ -16,19 +16,19 @@ use std::time::{Duration, Instant};
 
 use nsh_core::prelude::*;
 use serde_json::json;
-use teehee::audio_io::{AudioCapture, Capturer, Player, PlayerConfig};
-use teehee::buffer_budget::compute_capacity_packets;
-use teehee::capture_ring::{CaptureRing, CaptureRingStats};
-use teehee::clock_drift::{ClockDriftTracker, Ema, period_for_ppm};
-use teehee::discovery::{self, DiscoveredReceiver};
-use teehee::format_pipeline::FormatPipeline;
-use teehee::generated::SineSource;
-use teehee::jitter::JitterBuffer;
-use teehee::jsonl_log::{JsonVal, JsonlLogger};
-use teehee::mtu_budget::{compute_budget, exceeds_budget, validate_mtu};
-use teehee::network::{Receiver, Sender};
-use teehee::protocol::{HEADER_LEN, MAX_PAYLOAD_LEN, Packet};
-use teehee::single_instance::{SEND_MUTEX_NAME, SingleInstanceGuard};
+use teehee_audio::audio_io::{AudioCapture, Capturer, Player, PlayerConfig};
+use teehee_audio::buffer_budget::compute_capacity_packets;
+use teehee_audio::capture_ring::{CaptureRing, CaptureRingStats};
+use teehee_audio::clock_drift::{ClockDriftTracker, Ema, period_for_ppm};
+use teehee_audio::discovery::{self, DiscoveredReceiver};
+use teehee_audio::format_pipeline::FormatPipeline;
+use teehee_audio::generated::SineSource;
+use teehee_audio::jitter::JitterBuffer;
+use teehee_audio::jsonl_log::{JsonVal, JsonlLogger};
+use teehee_audio::mtu_budget::{compute_budget, exceeds_budget, validate_mtu};
+use teehee_audio::network::{Receiver, Sender};
+use teehee_audio::protocol::{HEADER_LEN, MAX_PAYLOAD_LEN, Packet};
+use teehee_audio::single_instance::{SEND_MUTEX_NAME, SingleInstanceGuard};
 
 #[native_module("teehee/native")]
 fn native(registry: &mut Registry) {
@@ -406,7 +406,7 @@ impl Engine {
         if rx_buffer_ms < prebuffer_ms {
             return Err("Ring must be at least the prebuffer.".into());
         }
-        teehee::buffer_budget::validate_buffer_ms(rx_buffer_ms as usize)
+        teehee_audio::buffer_budget::validate_buffer_ms(rx_buffer_ms as usize)
             .map_err(|error| error.to_string())?;
 
         self.stop_recv()?;
@@ -750,7 +750,7 @@ fn validate_send_chunk(
     }
 
     const MAX_IPV4_UDP_PAYLOAD: usize =
-        u16::MAX as usize - (teehee::mtu_budget::FRAMING_OVERHEAD_BYTES - HEADER_LEN);
+        u16::MAX as usize - (teehee_audio::mtu_budget::FRAMING_OVERHEAD_BYTES - HEADER_LEN);
     let datagram_bytes = HEADER_LEN + payload_bytes as usize;
     if datagram_bytes > MAX_IPV4_UDP_PAYLOAD {
         return Err(format!(
@@ -799,7 +799,7 @@ fn send_worker(
         }
         #[cfg(target_os = "windows")]
         "system" => {
-            let capture = teehee::LoopbackCapturer::open_default(callback)
+            let capture = teehee_audio::LoopbackCapturer::open_default(callback)
                 .map_err(|error| format!("open system audio: {error}"))?;
             (
                 Some(Box::new(capture)),
@@ -1328,7 +1328,7 @@ fn receive_packets(
 #[cfg(test)]
 mod receive_tests {
     use super::*;
-    use teehee::audio_io::CapturedSampleFormat;
+    use teehee_audio::audio_io::CapturedSampleFormat;
 
     #[test]
     fn quiet_socket_reports_drained_queue_and_elapsed_time() {
