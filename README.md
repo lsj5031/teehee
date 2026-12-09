@@ -34,7 +34,17 @@ background on a Windows machine.
 
 ## Quick start
 
-Build the CLI (Rust 1.98+):
+Install the CLI from crates.io:
+
+```bash
+cargo install teehee-audio
+```
+
+This installs the `teehee` command. The crate is called `teehee-audio` because
+`teehee` was taken on crates.io. The sender needs Windows (WASAPI loopback); the
+receiver runs on macOS, Linux, or Windows.
+
+Or build the CLI from source (Rust 1.98+):
 
 ```bash
 cargo build --release
