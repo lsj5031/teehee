@@ -8,6 +8,7 @@ repository = "https://github.com/lsj5031/teehee"
 readme = "README.md"
 keywords = ["audio", "streaming", "windows", "udp", "wasapi"]
 categories = ["multimedia::audio", "command-line-utilities"]
+exclude = ["docs/screenshots/"]
 
 [[bin]]
 name = "teehee"
