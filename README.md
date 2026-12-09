@@ -3,7 +3,7 @@
 Stream Windows system audio to a Mac (or any LAN peer) over UDP — no AirPlay,
 no Python audio stack, no codec, no installer, no runtime dependencies.
 
-![teehee desktop app — live sender view](docs/screenshots/stream-live.png)
+![teehee desktop app — live sender view](https://raw.githubusercontent.com/lsj5031/teehee/master/docs/screenshots/stream-live.png)
 
 teehee is one small Rust binary for the sender and the receiver, plus a native
 desktop app prototype. The sender captures whatever Windows is playing through
@@ -86,31 +86,31 @@ audio / microphone / test tone) — no silent `auto` mode.
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/stream-live.png" alt="Live sender stream view" width="440"><br>
+      <img src="https://raw.githubusercontent.com/lsj5031/teehee/master/docs/screenshots/stream-live.png" alt="Live sender stream view" width="440"><br>
       <b>Stream — live sender</b>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/receive-listening.png" alt="Receiver waiting for a sender" width="440"><br>
+      <img src="https://raw.githubusercontent.com/lsj5031/teehee/master/docs/screenshots/receive-listening.png" alt="Receiver waiting for a sender" width="440"><br>
       <b>Stream — receiving</b>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/receivers.png" alt="Receivers page" width="440"><br>
+      <img src="https://raw.githubusercontent.com/lsj5031/teehee/master/docs/screenshots/receivers.png" alt="Receivers page" width="440"><br>
       <b>Receivers — mDNS + saved</b>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/audio.png" alt="Audio and network settings" width="440"><br>
+      <img src="https://raw.githubusercontent.com/lsj5031/teehee/master/docs/screenshots/audio.png" alt="Audio and network settings" width="440"><br>
       <b>Audio — source &amp; quality</b>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/diagnostics.png" alt="Sender diagnostics" width="440"><br>
+      <img src="https://raw.githubusercontent.com/lsj5031/teehee/master/docs/screenshots/diagnostics.png" alt="Sender diagnostics" width="440"><br>
       <b>Diagnostics</b>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/settings.png" alt="Settings page" width="440"><br>
+      <img src="https://raw.githubusercontent.com/lsj5031/teehee/master/docs/screenshots/settings.png" alt="Settings page" width="440"><br>
       <b>Settings</b>
     </td>
   </tr>
