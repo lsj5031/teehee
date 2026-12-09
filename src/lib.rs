@@ -48,3 +48,8 @@ pub mod single_instance;
 
 pub use loopback::LoopbackCapturer;
 pub use protocol::{Packet, SampleFormat, HEADER_LEN, MAGIC, VERSION};
+
+/// The released app version. `Cargo.toml` owns it: the release tag must
+/// match this value, and the GUI reads it from here, so no screen carries
+/// a number of its own.
+pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");

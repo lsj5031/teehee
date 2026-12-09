@@ -121,6 +121,9 @@ interface StoredPreferences {
 
 const engine = new Engine();
 
+/// The version the native crate was built with; no screen hardcodes it.
+export const appVersion = signal(engine.version());
+
 // ---- Navigation ----------------------------------------------------------
 
 export const role = signal<Role>("send");

@@ -2,6 +2,7 @@ import { computed, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { cx } from "../lib/format";
 import {
+  appVersion,
   page,
   phase,
   recvPhase,
@@ -102,7 +103,7 @@ export function Sidebar() {
       <View class="flex-col gap-0.5">
         <NavRow item={{ id: "settings", label: "Settings", icon: "settings" }} />
         <Text class="px-2.5 pt-2 text-[10px] text-muted-foreground">
-          0.1.0 · native desktop
+          {appVersion()} · native desktop
         </Text>
       </View>
     </View>
