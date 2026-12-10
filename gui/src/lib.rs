@@ -500,7 +500,7 @@ impl Engine {
 
     /// The app version from `Cargo.toml`, so no screen carries its own.
     pub fn version(&self) -> String {
-        teehee::APP_VERSION.to_string()
+        teehee_audio::APP_VERSION.to_string()
     }
 
     /// A JSON snapshot of both sessions and the discovered receivers.
