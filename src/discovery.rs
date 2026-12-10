@@ -31,9 +31,9 @@
 //! after `Receiver::bind` cleanup, so a clean shutdown path is
 //! automatic.
 //!
-//! ## Why mdns-sd 0.7
+//! ## Why mdns-sd
 //!
-//! Stable Rust, MSRV 1.56, no nightly features. Backs onto the
+//! Stable Rust, no nightly features. Backs onto the
 //! cross-platform mDNS multicast group (224.0.0.251 on IPv4 —
 //! macOS, Linux, and Windows all join the same group). The
 //! `ServiceDaemon::new()` call opens a real UDP socket to that
@@ -41,7 +41,7 @@
 //! for the network-touching tests below.
 
 use std::collections::HashMap;
-use std::net::{SocketAddr, SocketAddrV4};
+use std::net::{IpAddr, SocketAddr, SocketAddrV4};
 use std::time::{Duration, Instant};
 
 use mdns_sd::{ServiceDaemon, ServiceEvent, ServiceInfo};
@@ -153,7 +153,9 @@ pub fn discover_all(timeout: Duration) -> Result<Vec<DiscoveredReceiver>, Resolu
         let wait = remaining.min(Duration::from_millis(100));
         match receiver.recv_timeout(wait) {
             Ok(ServiceEvent::ServiceResolved(info)) => {
-                let Some(addr) = info.get_addresses().iter().next() else {
+                // mdns-sd 0.14+ reports IPv4 and IPv6 addresses together.
+                // Keep showing IPv4 endpoints only, as before.
+                let Some(addr) = info.get_addresses().iter().find(|addr| addr.is_ipv4()) else {
                     continue;
                 };
                 let host = addr.to_string();
@@ -183,10 +185,15 @@ pub fn discover_all(timeout: Duration) -> Result<Vec<DiscoveredReceiver>, Resolu
 
 fn first_ipv4_from_event(event: ServiceEvent) -> Option<SocketAddr> {
     if let ServiceEvent::ServiceResolved(info) = event {
+        let port = info.get_port();
+        // mdns-sd 0.14+ reports a scope-aware address type; the sender
+        // still wants a plain IPv4 socket address.
         info.get_addresses()
             .iter()
-            .next()
-            .map(|&addr| SocketAddr::V4(SocketAddrV4::new(addr, info.get_port())))
+            .find_map(|addr| match addr.to_ip_addr() {
+                IpAddr::V4(v4) => Some(SocketAddr::V4(SocketAddrV4::new(v4, port))),
+                IpAddr::V6(_) => None,
+            })
     } else {
         None
     }
@@ -252,8 +259,11 @@ impl Advertiser {
     /// mid-run without dropping the whole struct (e.g. to swap
     /// port after a successful announce).
     pub fn shutdown(self) -> Result<(), AdvertiseError> {
+        // mdns-sd 0.10+ hands back a status channel; a failed shutdown is
+        // still the only error this call reports.
         self.daemon
             .shutdown()
+            .map(|_status| ())
             .map_err(|e| AdvertiseError::Shutdown(e.to_string()))
     }
 }

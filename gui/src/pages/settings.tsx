@@ -1,6 +1,7 @@
 import { Text, View, Scroll } from "nsh";
 import {
   alertsEnabled,
+  appVersion,
   launchAtLogin,
   launchAtLoginError,
   reconnect,
@@ -89,10 +90,10 @@ export function SettingsPage() {
           <View class="flex-row items-center justify-between py-2">
             <View class="flex-col gap-0.5">
               <Text class="text-[13px] font-medium text-foreground">
-                teehee 0.1.0
+                teehee {appVersion()}
               </Text>
               <Text class="text-[11px] text-muted-foreground">
-                NSH 0.6 · native desktop
+                NSH 0.8 · native desktop
               </Text>
             </View>
             <Text class="font-mono text-[11px] text-muted-foreground">

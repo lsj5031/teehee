@@ -120,13 +120,4 @@ impl Receiver {
     pub fn local_addr(&self) -> io::Result<SocketAddr> {
         self.socket.local_addr()
     }
-
-    /// Drop the socket, unblocking any in-flight `recv` calls.
-    ///
-    /// public API, kept symmetrical with `Sender`.
-    pub fn close(self) {
-        // Dropping closes the socket; explicit method for symmetry
-        // with `Sender` and to make shutdown paths obvious at call sites.
-        drop(self);
-    }
 }
