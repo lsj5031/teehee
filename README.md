@@ -123,8 +123,7 @@ cd gui
 nsh run App.tsx
 ```
 
-Each GitHub release also carries native GUI bundles built by the release
-workflow: a macOS
+Each GitHub release also carries native GUI bundles built by CI: a macOS
 `.app` (arm64 and Intel), a Linux `.tar.gz`, and a portable Windows `.zip`.
 They carry the same native sender as the source build, so the Windows zip
 can replace the CLI for interactive use.
