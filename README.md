@@ -10,6 +10,9 @@ desktop app prototype. The sender captures whatever Windows is playing through
 WASAPI loopback; the receiver plays it through the default output device on the
 other side of the LAN.
 
+A short write-up on what this solves and when to use something else:
+[docs/article-stream-windows-audio-to-mac.md](docs/article-stream-windows-audio-to-mac.md).
+
 ## Why
 
 AirPlay locks you to Apple devices, and the usual open-source alternatives need
