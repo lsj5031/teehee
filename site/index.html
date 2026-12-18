@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>teehee — stream Windows system audio to a Mac over your LAN</title>
+  <meta name="description" content="teehee sends what your Windows PC is playing to a Mac, Linux or Windows receiver over UDP on your local network. One small Rust binary and a native desktop app. No AirPlay, no Python audio stack, no codec.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f8f8">
+  <link rel="icon" href="assets/brand/mark.svg" type="image/svg+xml">
+  <meta property="og:title" content="teehee — Windows sound on your Mac speakers">
+  <meta property="og:description" content="A small Rust audio bridge from a Windows PC to a Mac over your LAN. Raw PCM over UDP, a jitter buffer and clock-drift compensation, plus a native desktop app.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lsj5031.github.io/teehee/">
+  <meta property="og:image" content="https://lsj5031.github.io/teehee/assets/video/teehee-promo-poster.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="teehee home">
+        <img src="assets/brand/mark.svg" alt="" width="34" height="34">
+        <span>teehee</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#what">What it does</a>
+        <a href="#demo">Demo</a>
+        <a href="#setup">Setup</a>
+        <a href="#screens">Screens</a>
+        <a href="#how">How it works</a>
+        <a href="#limits">Limits</a>
+        <a href="https://github.com/lsj5031/teehee">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="kicker">Windows → Mac audio bridge · over UDP on your LAN</p>
+          <h1>Play Windows sound on your Mac speakers.</h1>
+          <p class="lede">teehee captures whatever your Windows PC is playing through WASAPI loopback and sends it to a Mac, Linux box or another Windows machine on the same network. One small Rust binary on each side, plus a native desktop app. No AirPlay, no Python audio stack, no codec, no cloud.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#setup">Set it up</a>
+            <a class="btn btn-ghost" href="#demo">Watch the 33-second demo</a>
+            <a class="btn btn-ghost" href="https://github.com/lsj5031/teehee/releases">Download</a>
+          </div>
+          <p class="hero-note">Free and open source (MIT) · Windows sender · macOS, Linux or Windows receiver · UDP port 5000</p>
+        </div>
+        <figure class="hero-shot">
+          <div class="signal-ribbon" aria-hidden="true">
+            <span class="pc">PC</span>
+            <span class="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="mac">Mac</span>
+          </div>
+          <div class="window-frame">
+            <img src="assets/screenshots/stream-live.png" width="2120" height="1440" alt="teehee desktop app on the Stream page: sender live view with a signal path from This PC to a receiver, live level bars and packet, drift and capture-ring cards." fetchpriority="high">
+          </div>
+          <figcaption>The desktop app's Stream page while sending. All screens on this page are real captures from the app in the repo.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="what">
+      <div class="wrap">
+        <p class="kicker">What it does</p>
+        <h2>Two devices, one direction, very little machinery</h2>
+        <p class="section-intro">A Windows PC and a Mac on the same desk is a common setup: the PC runs the game, call or render, and the Mac has the good speakers or the headphones already plugged in. teehee moves the sound across in two commands — or a few clicks in the app.</p>
+        <div class="feature-grid">
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 15v6"/></svg>
+            </span>
+            <h3>Capture system audio</h3>
+            <p>WASAPI loopback captures the default render endpoint on Windows: browser, games, calls, system sounds. No Stereo Mix or virtual cable needed. You can also pick the microphone or a 440 Hz test tone.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg>
+            </span>
+            <h3>Send raw PCM over UDP</h3>
+            <p>Every packet is a 25-byte header plus raw f32 samples. Nothing is encoded, compressed or uploaded. The receiver plays it on the default output device, resampling when the output rate differs.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><circle cx="12" cy="12" r="5"/></svg>
+            </span>
+            <h3>Stay stable for hours</h3>
+            <p>A prebuffer gate, sequence reordering, underrun resync and clock-drift compensation on both ends keep delay from creeping up over a long session. A capture ring drops oldest samples so lag has a ceiling.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 0 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </span>
+            <h3>Find the receiver</h3>
+            <p>Start the receiver with <code>--mdns</code> and the sender finds it on the LAN. Prefer an address? Enter <code>host:port</code> by hand. No pairing, accounts or cloud.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="demo">
+      <div class="wrap">
+        <p class="kicker">Promo video</p>
+        <h2>33 seconds, silent, real app screens</h2>
+        <p class="section-intro">The two sides, the real desktop-app screens from the repo, and the packet format. The app frames in the video are the same real screenshots shown below.</p>
+        <div class="video-frame">
+          <video controls preload="none" playsinline poster="assets/video/teehee-promo-poster.png" width="1920" height="1080">
+            <source src="assets/video/teehee-promo.mp4" type="video/mp4">
+            <source src="assets/video/teehee-promo.webm" type="video/webm">
+            Your browser cannot play this video. <a href="assets/video/teehee-promo.mp4">Download the MP4</a>.
+          </video>
+        </div>
+        <p class="video-note">No audio. <a href="assets/video/teehee-promo.mp4">Open the MP4</a> · <a href="assets/video/teehee-promo.webm">WebM</a> · <a href="assets/video/teehee-promo-poster.png">Poster</a> · <a href="https://github.com/lsj5031/teehee/blob/main/docs/media/teehee-promo.gif">GIF</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="setup">
+      <div class="wrap">
+        <p class="kicker">Setup</p>
+        <h2>Windows sends. The Mac receives.</h2>
+        <p class="section-intro">Both machines need to be on the same network, with UDP port 5000 allowed through each firewall. The sender needs Windows; the receiver runs on macOS, Linux or Windows.</p>
+        <div class="setup-grid">
+          <div class="setup-col">
+            <div class="setup-head">
+              <span class="step-badge">1</span>
+              <div>
+                <h3>On the Windows PC (sender)</h3>
+                <p>Download <code>teehee-gui-v0.4.0-windows-x86_64.zip</code> from <a href="https://github.com/lsj5031/teehee/releases">Releases</a>, unzip it and run <code>teehee.exe</code>.</p>
+              </div>
+            </div>
+            <p>Open <strong>Receivers</strong> and choose the Mac found over mDNS, or add its IP as <code>192.168.x.x:5000</code>. Then on <strong>Stream</strong>, pick <strong>System audio</strong> and press <strong>Start streaming</strong>. The app starts at login, reconnects after errors and writes a JSONL session log.</p>
+            <div class="code-card">
+              <div class="code-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Or with the CLI, as sender</div>
+              <pre><code><span class="c-dim"># install from crates.io (installs the "teehee" command)</span>
+cargo install teehee-audio
+
+<span class="c-dim"># stream Windows system audio to the Mac</span>
+teehee.exe send --mdns --chunk-ms 3 ^
+  --capture-source=loopback --stats</code></pre>
+            </div>
+          </div>
+          <div class="setup-col">
+            <div class="setup-head">
+              <span class="step-badge">2</span>
+              <div>
+                <h3>On the Mac (receiver)</h3>
+                <p>Download the CLI bundle for your Mac from <a href="https://github.com/lsj5031/teehee/releases">Releases</a> (arm64 or x86_64), unzip it, and start listening:</p>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Terminal on the Mac</div>
+              <pre><code>./teehee recv --port 5000 --mdns \
+  --prebuffer-ms 200 --stats</code></pre>
+            </div>
+            <p>Or use the macOS desktop bundle and pick <strong>Receive</strong> in the app. Allow incoming connections if the macOS firewall asks.</p>
+            <div class="callout">
+              <strong>First run:</strong> WASAPI loopback takes 5–7 seconds to produce its first audio, and sends only while Windows is playing something. <code>packets_sent=0</code> at the start is normal.
+            </div>
+          </div>
+        </div>
+        <p class="after-code">Use <code>--host &lt;mac-ip&gt; --port 5000</code> instead of <code>--mdns</code> if your router blocks mDNS or you have more than one receiver. Want a test with no speakers? Add <code>--sine</code> to the sender and run both ends on one machine.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="screens">
+      <div class="wrap">
+        <p class="kicker">Screens</p>
+        <h2>The desktop app</h2>
+        <p class="section-intro">A quiet rail, a signal path, plain-language checks. Send on Windows, Receive on the Mac.</p>
+        <div class="shots-grid">
+          <figure class="shot shot-wide">
+            <img src="assets/screenshots/stream-live.png" width="2120" height="1440" alt="Stream page while sending: signal path from This PC to the receiver with live level bars and packet, drift and capture-ring cards." loading="lazy">
+            <figcaption><strong>Stream — live sender.</strong> Live level, packets per second, drift and capture-ring fill.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/receive-listening.png" width="2146" height="1455" alt="Receive mode listening on port 5000, waiting for a sender, with prebuffer choice and output settings." loading="lazy">
+            <figcaption><strong>Receive — listening.</strong> Waits for a sender and plays on the system output.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/receivers.png" width="2146" height="1455" alt="Receivers page with mDNS search, a saved receiver at 192.168.1.111:5000 and the command to run on the Mac." loading="lazy">
+            <figcaption><strong>Receivers.</strong> mDNS discovery, saved receivers, and the command to run on the Mac.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/audio.png" width="2146" height="1455" alt="Audio and network page with source choice: system audio, microphone or test tone, plus quality presets and MTU info." loading="lazy">
+            <figcaption><strong>Audio &amp; network.</strong> System audio, microphone or test tone, plus quality presets.</figcaption>
+          </figure>
+          <figure class="shot shot-wide">
+            <img src="assets/screenshots/diagnostics.png" width="2146" height="1455" alt="Diagnostics page with health checks and live counters for packets, send errors, fragmentations, capture ring and drift." loading="lazy">
+            <figcaption><strong>Diagnostics.</strong> Plain-language checks and live counters under them.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <p class="kicker">How it works</p>
+        <h2>One UDP packet, 25 bytes of header, raw samples</h2>
+        <p class="section-intro">Each packet stands on its own, so a receiver can join mid-stream and recover from startup loss using only the sequence number.</p>
+        <div class="packet" aria-label="Packet layout">
+          <div class="packet-head">
+            <span class="packet-title">One UDP packet</span>
+            <span class="packet-note">default app chunk 3 ms · 48 kHz stereo · fits 1500-byte MTU</span>
+          </div>
+          <div class="packet-strip">
+            <div class="field field-key"><b>TEHE</b><span>magic · 4 B</span></div>
+            <div class="field"><b>ver</b><span>1 B</span></div>
+            <div class="field"><b>seq</b><span>4 B</span></div>
+            <div class="field"><b>timestamp</b><span>8 B</span></div>
+            <div class="field"><b>rate</b><span>4 B</span></div>
+            <div class="field"><b>ch</b><span>1 B</span></div>
+            <div class="field"><b>fmt</b><span>1 B</span></div>
+            <div class="field"><b>len</b><span>2 B</span></div>
+            <div class="field field-payload"><b>f32 PCM samples</b><span>raw audio, interleaved</span></div>
+          </div>
+        </div>
+        <div class="how-grid">
+          <div class="how-item">
+            <h3>Sender</h3>
+            <p>Captures WASAPI loopback, chunks the PCM, and paces packets against a capture ring. Clock-drift tracking nudges the pacing period so the ring stays at its target fill instead of filling up or starving.</p>
+          </div>
+          <div class="how-item">
+            <h3>Network</h3>
+            <p>Plain UDP on port 5000. The sender checks packet size against the link MTU and counts any fragments, so a wrong chunk size shows up as a number, not a mystery.</p>
+          </div>
+          <div class="how-item">
+            <h3>Receiver</h3>
+            <p>Reorders packets by sequence, fills a jitter buffer to the prebuffer gate, then plays through the OS output device. It tracks fill drift and nudges its resampler to keep delay stable. If the buffer empties, it freezes, refills and resumes.</p>
+          </div>
+        </div>
+        <p class="after-code">Latency is not a fixed number. Defaults are a 200 ms prebuffer gate and a 2000 ms ring on the receiver; the app's Balanced preset sends 3 ms chunks (about 333 packets/s, about 1.2 kB each). The low-latency recipe uses a 40 ms prebuffer, a 300 ms ring and 5 ms chunks. Full details are in the <a href="https://github.com/lsj5031/teehee/blob/main/docs/reference.md">reference</a>.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="limits">
+      <div class="wrap">
+        <p class="kicker">Requirements and limits</p>
+        <h2>What you need. What it will not do yet.</h2>
+        <div class="limits-grid">
+          <div class="req-card">
+            <h3>Requirements</h3>
+            <ul>
+              <li><strong>Windows PC sender</strong> with a default render endpoint in IEEE float mix format (the modern Windows default).</li>
+              <li><strong>Receiver</strong> on macOS, Linux or Windows, on the same LAN.</li>
+              <li><strong>UDP port 5000</strong> allowed through each firewall.</li>
+              <li><strong>Rust 1.98+</strong> only if you build the CLI from source. Prebuilt binaries and GUI bundles are on <a href="https://github.com/lsj5031/teehee/releases">Releases</a>; the CLI is also on crates.io as <code>teehee-audio</code>.</li>
+              <li><strong>nsh CLI</strong> only to run the desktop app from source (<code>cd gui &amp;&amp; nsh run App.tsx</code>).</li>
+            </ul>
+          </div>
+          <div class="limits-list">
+            <div class="limit">
+              <h3>Trusted LAN only</h3>
+              <p>The stream is unencrypted and unauthenticated UDP. Anyone who can reach the receiver's port can listen or inject audio. Never expose the port to the public internet.</p>
+            </div>
+            <div class="limit">
+              <h3>One sender, one receiver</h3>
+              <p>There is no fan-out, no browser client and no mobile app. <code>--mdns</code> picks the first receiver it finds; use <code>--host</code> to choose one.</p>
+            </div>
+            <div class="limit">
+              <h3>Windows-only system capture</h3>
+              <p>WASAPI loopback is Windows-only. macOS and Linux can receive, or send from their default input device. Legacy PCM-only render endpoints are not supported.</p>
+            </div>
+            <div class="limit">
+              <h3>Not a background service</h3>
+              <p>The desktop app has no tray or menu-bar icon yet: closing the window quits it. The old Task Scheduler / watchdog sender is retired, so there is no supported headless sender.</p>
+            </div>
+            <div class="limit">
+              <h3>Silence and warm-up</h3>
+              <p>Loopback sends only while Windows plays audio, and the first samples arrive 5–7 seconds after the stream starts.</p>
+            </div>
+            <div class="limit">
+              <h3>Not for live performance</h3>
+              <p>UDP over Wi-Fi has jitter that no buffer removes. For live instrument monitoring use a wired audio interface. There is no recording to disk and no audio/video sync.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta" id="feedback">
+      <div class="wrap cta-inner">
+        <img src="assets/brand/mark.svg" alt="" width="72" height="72" aria-hidden="true">
+        <h2>Found a bug or a setup snag?</h2>
+        <p>Open an issue with what each side runs (OS, CLI or desktop app), the packet stats if you have them, and whether the network is wired or Wi-Fi.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/lsj5031/teehee/issues">Open an issue</a>
+          <a class="btn btn-ghost" href="https://github.com/lsj5031/teehee/releases">Releases</a>
+          <a class="btn btn-ghost" href="https://github.com/lsj5031/teehee">Source on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/brand/mark.svg" alt="" width="28" height="28" aria-hidden="true">
+        <span>teehee</span>
+      </div>
+      <p>Free and open source under the MIT license. Windows system audio to a Mac or LAN peer over UDP.</p>
+      <nav aria-label="Footer">
+        <a href="https://github.com/lsj5031/teehee">GitHub</a>
+        <a href="https://github.com/lsj5031/teehee/blob/main/README.md">README</a>
+        <a href="https://github.com/lsj5031/teehee/releases">Releases</a>
+        <a href="https://github.com/lsj5031/teehee/issues">Issues</a>
+        <a href="https://github.com/lsj5031/teehee/blob/main/LICENSE">License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

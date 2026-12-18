@@ -1,0 +1,47 @@
+name: Pages
+
+# Publishes the static product site in `site/` to GitHub Pages on every push to main
+# that changes it. The promo video lives in `docs/media/` beside the app's other docs;
+# the deploy copies it into the site under `assets/video/`. Pages must be set to the
+# "GitHub Actions" build type (Settings → Pages, or the Pages API).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/media/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the promo video to the site
+        run: |
+          mkdir -p site/assets/video
+          cp docs/media/teehee-promo-poster.png site/assets/video/
+          cp docs/media/teehee-promo.mp4 site/assets/video/
+          if [ -f docs/media/teehee-promo.webm ]; then
+            cp docs/media/teehee-promo.webm site/assets/video/
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
