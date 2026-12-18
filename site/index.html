@@ -135,12 +135,11 @@
             <p>Open <strong>Receivers</strong> and choose the Mac found over mDNS, or add its IP as <code>192.168.x.x:5000</code>. Then on <strong>Stream</strong>, pick <strong>System audio</strong> and press <strong>Start streaming</strong>. The app starts at login, reconnects after errors and writes a JSONL session log.</p>
             <div class="code-card">
               <div class="code-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Or with the CLI, as sender</div>
-              <pre><code><span class="c-dim"># install from crates.io (installs the "teehee" command)</span>
+              <pre><code><span class="c-dim"># PowerShell: install from crates.io (the "teehee" command)</span>
 cargo install teehee-audio
 
-<span class="c-dim"># stream Windows system audio to the Mac</span>
-teehee.exe send --mdns --chunk-ms 3 ^
-  --capture-source=loopback --stats</code></pre>
+<span class="c-dim"># PowerShell: stream Windows system audio to the Mac</span>
+.\teehee.exe send --mdns --chunk-ms 3 --capture-source=loopback --stats</code></pre>
             </div>
           </div>
           <div class="setup-col">
